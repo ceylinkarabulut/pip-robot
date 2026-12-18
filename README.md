@@ -1,72 +1,116 @@
-# Pip
+# Pip — anahtarlık robot 🤖🔑
 
-Pip is a shy and curious little keychain robot. It has two OLED eyes, it notices when you tilt or shake it, it gets shy when you touch it, and it hides a handful of tiny games.
+Anahtarlık boyutunda, cepte taşınabilen interaktif bir mini robot. Adı **Pip**: utangaç ve meraklı.
 
-## Hardware
+![Pip'in yüz ifadeleri](docs/pip_yuzu.png)
 
-| Part | Notes |
-|------|-------|
-| ESP32-C3 SuperMini | the brain (PlatformIO board: `esp32-c3-devkitm-1`) |
-| SSD1306 OLED, 128x64, I2C | Pip's face |
-| MPU6050 | accelerometer and gyro, for tilt and shake |
-| TTP223 touch sensor | the "pet me" button |
-| LiPo battery + TP4056 charger | battery power |
+- 0.96" OLED ekranında **yuvarlak, animasyonlu gözleri** var. Normal hali `:3`
+- Göz kırpar, etrafına bakar, merak edince başını yana eğer
+- **Dokununca** utanır, üç kez dokununca sevinir, **basılı tutunca** kalp gözlü olur
+- **Sallayınca** şaşırır, sert sallayınca başı döner
+- Ekran nasıl tutulursa tutulsun yüzü **hep dik** durur (MPU6050)
+- Uzun süre ilgilenilmezse önce uykulu olur, sonra uyur
+- İçinde **6 mini oyun** var (aşağıda)
+- 3.7V LiPo pille çalışır, USB-C ile şarj olur
 
-### Wiring
+## Kontroller
 
-| Part | Pin | ESP32-C3 |
-|------|-----|----------|
-| OLED | VCC / GND | 3V3 / GND |
-| OLED | SDA / SCL | GPIO6 / GPIO7 |
-| MPU6050 | VCC / GND | 3V3 / GND |
-| MPU6050 | SDA / SCL | GPIO0 / GPIO1 (its own bus, not shared with the OLED) |
-| TTP223 | VCC / GND | 3V3 / GND |
-| TTP223 | SIG | GPIO5 |
+| Hareket | Ne olur |
+|---------|---------|
+| Dokun | Pip utanır (3 kez hızlı dokun → sevinir) |
+| Basılı tut | Seviliyor, kalp gözler |
+| 4 sn basılı tut | Oyun menüsü |
+| Menüde sağa/sola eğ | Oyun seç |
+| Menüde dokun | Oyna |
+| 1.5 sn basılı tut | Geri dön |
 
-The onboard LED (GPIO8) blinks a code at boot if the screen or the MPU is not found.
+## Oyunlar
 
-## How to play with Pip
+Oyundan menüye dönmek için 1.5 sn basılı tut. Rekorlar kalıcı bellekte saklanır, pil bitse de silinmez.
 
-**Face**
-- tap: shy
-- tap again: very shy `> <`
-- 3 quick taps: happy
-- hold: heart eyes (petting)
-- keep holding for 4 s: game menu
+| Oyun | Nasıl oynanır |
+|------|---------------|
+| Hop Hop | Pip koşar, kayaların üstünden atlamak için dokun (havadayken tekrar dokun → çift zıplama) |
+| Kanat | Dokunarak kanat çırp, boşluklardan geç |
+| Su | Küçük bir su simülasyonu: eğince su akar, dokununca sıçrar |
+| Kurabiye | Eğerek Pip'i yürüt, kurabiyeleri topla, kalpler can verir, dikenli toplardan kaç |
+| Duvar | Pip raket: eğerek hareket et, dokunup topu at, tüm tuğlaları kır |
+| Refleks | Pip gözlerini kocaman açınca olabildiğince hızlı dokun |
 
-The face turns to stay upright however you hold Pip.
+USB'ye bağlıyken seri monitörden (115200) de kontrol edilebilir: `0`–`5` oyunu başlatır, `m` menüyü, `f` yüzü açar. Pip her saniye durum ve fps satırı yazar.
 
-**Menu:** tilt left or right to choose, tap to play, hold 1.5 s to go back to Pip.
+## Donanım
 
-**Games:** hold 1.5 s to go back to the menu. Best scores are saved in flash and survive power off.
+| Bileşen | Parça |
+|---------|-------|
+| Mikrodenetleyici | ESP32-C3 SuperMini |
+| Ekran | 0.96" SSD1306 I2C OLED (128×64) |
+| Hareket sensörü | MPU6050 (GY-521) |
+| Dokunma sensörü | TTP223 |
+| Güç | 3.7V 1000 mAh LiPo + TP4056 Type-C şarj modülü + slide switch |
 
-| Game | How it works |
-|------|--------------|
-| Hop Hop | Pip runs, tap to jump over rocks (tap again in the air for a double jump) |
-| Kanat | tap to flap, fly Pip through the gaps |
-| Su | a small water simulation: tilt and the water flows, tap to splash |
-| Kurabiye | tilt to move Pip, catch cookies, hearts give a life, avoid the spiky balls |
-| Duvar | Pip is the paddle: tilt to move, tap to launch, break all the bricks |
-| Refleks | wait until Pip opens its eyes wide, then tap as fast as you can |
+| Bileşen | Pin | ESP32-C3 |
+|---------|-----|----------|
+| OLED | SDA / SCL | GPIO6 / GPIO7 (donanım I2C, 400 kHz) |
+| MPU6050 | SDA / SCL | GPIO0 / GPIO1 (ayrı yazılımsal I2C hattı, adres 0x68) |
+| MPU6050 | INT | GPIO3 (opsiyonel) |
+| TTP223 | OUT | GPIO5 (INPUT_PULLDOWN) |
+| Hepsi | VCC / GND | 3V3 / GND |
+| TP4056 | OUT+ → switch → 5V, OUT− → GND | |
 
-## Building
+Pip, 12 satıra kesilmiş bir breadboard üzerinde jumper kablolarla kurulu, kablolar sıcak silikonla sabitlenmiş.
 
-The firmware is a [PlatformIO](https://platformio.org/) project in `firmware/pip_eyes`.
+- Kesik breadboard'daki tam bağlantı tablosu: [KESIK_BREADBOARD_BAGLANTILARI.md](KESIK_BREADBOARD_BAGLANTILARI.md)
+- Pin seçimlerinin nedenleri: [PIN_BAGLANTILARI.md](PIN_BAGLANTILARI.md) (ilk plan; MPU sonradan ayrı hatta alındı)
+- Kabloları sabitleme: [SILIKON_REHBERI.md](SILIKON_REHBERI.md)
+- Parça listesi: [PARCALAR.md](PARCALAR.md)
+
+![Bağlantı şeması](docs/baglanti_semasi.png)
+
+> ⚠️ USB takılıyken güç switch'i **kapalı** olsun. Pili TP4056'nın kendi USB-C girişinden şarj et.
+
+## Yazılım
+
+PlatformIO + Arduino framework. Kod `firmware/pip_eyes/` klasöründe.
+
+- Yüz ifadeleri ve ruh hali sistemi, ivmeölçerle dik duran yüz (yön ayarı `main.cpp`'deki `SWAP_XY`, `FLIP_X`, `FLIP_Y` sabitleriyle)
+- ESP32-C3'te FPU olmadığı için sıvı simülasyonu ve yüz döndürme tam sayı matematiğiyle yazıldı (~28–30 fps)
+- MPU bağlantısı koparsa Pip onu birkaç saniyede bir yeniden arar
+- Ekran ya da MPU bulunamazsa dahili LED (GPIO8) açılışta hata kodu yanıp söner
+
+İlk yazılım planı: [docs/FIRMWARE_MIMARISI.md](docs/FIRMWARE_MIMARISI.md)
+
+### Derle ve yükle
+
+1. VS Code'a **PlatformIO IDE** eklentisini kur.
+2. **File → Open Folder** ile `firmware/pip_eyes` klasörünü aç. Kütüphaneleri (`Adafruit SSD1306`, `Adafruit GFX`) PlatformIO kendisi indirir.
+3. Kartı USB-C ile bağla (switch kapalı), alttaki mavi çubukta **→** ile yükle.
+4. Yükleme bağlanamazsa: **BOOT**'u basılı tut, **RESET**'e bas ve bırak, BOOT'u bırak, tekrar yükle.
+
+`platformio.ini`'deki `-DARDUINO_USB_MODE=1` ve `-DARDUINO_USB_CDC_ON_BOOT=1` bayrakları SuperMini'nin USB seri portu için gerekli.
+
+## Klasör yapısı
 
 ```
-cd firmware/pip_eyes
-pio run -t upload
-pio device monitor
+.
+├── README.md
+├── PARCALAR.md                      parça listesi
+├── PIN_BAGLANTILARI.md              pin seçimleri
+├── KESIK_BREADBOARD_BAGLANTILARI.md son kablolama
+├── SILIKON_REHBERI.md               kabloları sabitleme
+├── docs/                            şema, yüz görselleri, ilk yazılım planı
+└── firmware/pip_eyes/               Pip'in kodu (PlatformIO projesi)
 ```
 
-If the MPU is mounted differently, the upright calibration constants at the top of `src/main.cpp` (`SWAP_XY`, `FLIP_X`, `FLIP_Y`, `ANGLE_OFFSET_DEG`) say how to adjust them.
+## Yol haritası
 
-## Code layout
-
-| File | What it does |
-|------|--------------|
-| `main.cpp` | sensors, touch, switching between face / menu / games, screen output |
-| `face.cpp` | Pip's face, moods and behaviour |
-| `menu.cpp` | game menu |
-| `game_*.cpp` | one file per game |
-| `pip.h`, `games.h` | shared declarations |
+- [x] Breadboard prototipi (OLED, MPU6050, TTP223)
+- [x] Yuvarlak gözler, göz kırpma, ruh hali sistemi
+- [x] Dokunma ve sallama tepkileri, hep dik duran yüz
+- [x] 6 mini oyun + rekorlar
+- [x] TP4056 + pil + switch
+- [x] Kesik breadboard ile küçültme
+- [ ] Kasa
+- [ ] Titreşim motoru
+- [ ] Deep sleep + hareketle uyanma
+- [ ] BLE ile telefon bildirimleri
