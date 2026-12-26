@@ -1,4 +1,6 @@
-# Pip — anahtarlık robot 🤖🔑
+# Pip: anahtarlık robot
+
+[![build](https://github.com/ceylinkarabulut/pip-robot/actions/workflows/build.yml/badge.svg)](https://github.com/ceylinkarabulut/pip-robot/actions/workflows/build.yml)
 
 Anahtarlık boyutunda, cepte taşınabilen interaktif bir mini robot. Adı **Pip**: utangaç ve meraklı.
 
@@ -12,6 +14,11 @@ Anahtarlık boyutunda, cepte taşınabilen interaktif bir mini robot. Adı **Pip
 - Uzun süre ilgilenilmezse önce uykulu olur, sonra uyur
 - İçinde **6 mini oyun** var (aşağıda)
 - 3.7V LiPo pille çalışır, USB-C ile şarj olur
+
+**In English:** Pip is a keychain-sized robot built on an ESP32-C3 with a 0.96" OLED, an MPU6050 and a
+touch sensor. It has animated eyes and moods, reacts to touch and shaking, keeps its face upright
+whichever way it is held, and has 6 tilt/touch mini games with high scores saved in flash. Firmware is
+PlatformIO + Arduino, integer-only math (the C3 has no FPU), around 28-30 fps.
 
 ## Kontroller
 
@@ -67,7 +74,7 @@ Pip, 12 satıra kesilmiş bir breadboard üzerinde jumper kablolarla kurulu, kab
 
 ![Bağlantı şeması](docs/baglanti_semasi.png)
 
-> ⚠️ USB takılıyken güç switch'i **kapalı** olsun. Pili TP4056'nın kendi USB-C girişinden şarj et.
+> **Dikkat:** USB takılıyken güç switch'i **kapalı** olsun. Pili TP4056'nın kendi USB-C girişinden şarj et.
 
 ## Yazılım
 
